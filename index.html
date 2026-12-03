@@ -54,6 +54,12 @@
   const toggle = document.querySelector('#toggle');
   const labels = ['下', '上', '左', '右'];
   const framesPerDirection = 4;
+  // Source-pixel corrections measured against the cat's head in each vertical walk cycle.
+  // Rows match the atlas: down, up, left, right.
+  const frameOffsets = [
+    [[-9, 0], [-4, 4], [-1, 2], [4, 6]],
+    [[-4, 0], [0, 0], [3, -1], [6, 0]]
+  ];
   let row = 0;
   let frame = 0;
   let lastFrameAt = null;
@@ -72,7 +78,8 @@
     const width = x[frame + 1] - x[frame];
     const height = y[row + 1] - y[row];
     context.clearRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(atlas, x[frame], y[row], width, height, 0, 0, width, height);
+    const [offsetX, offsetY] = frameOffsets[row]?.[frame] ?? [0, 0];
+    context.drawImage(atlas, x[frame], y[row], width, height, offsetX, offsetY, width, height);
   }
 
   function tick(now) {
